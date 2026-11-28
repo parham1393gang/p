@@ -1,0 +1,772 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ParhamGang Prank</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #000;
+  color: #ccc;
+  font: 14px Consolas, "Courier New", monospace;
+  overflow: hidden;
+}
+
+button { cursor: pointer; font: inherit; }
+
+#intro {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: #fff;
+  color: #222;
+  font-family: Arial, sans-serif;
+  overflow: auto;
+}
+
+header {
+  padding: 22px 7%;
+  border-bottom: 1px solid #ddd;
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.hero {
+  max-width: 900px;
+  margin: 100px auto;
+  padding: 20px;
+  text-align: center;
+}
+
+.hero p { color: #666; line-height: 1.8; }
+
+#start {
+  padding: 14px 30px;
+  background: #222;
+  color: white;
+  border: 0;
+  border-radius: 4px;
+}
+
+#desktop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  padding: 12px;
+  background: #050505;
+}
+
+#top {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px;
+  border-bottom: 1px solid #444;
+  color: #ddd;
+}
+
+#workspace {
+  position: relative;
+  height: calc(100% - 100px);
+  min-height: 300px;
+  overflow: auto;
+}
+
+.win {
+  position: absolute;
+  width: min(560px, 92vw);
+  height: 280px;
+  background: #0c0c0c;
+  color: #ccc;
+  border: 1px solid #555;
+  box-shadow: 0 4px 14px #0009;
+  overflow: hidden;
+}
+
+.titlebar {
+  height: 32px;
+  padding-left: 10px;
+  background: #202020;
+  color: white;
+  border-bottom: 1px solid #444;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: move;
+  touch-action: none;
+  user-select: none;
+}
+
+.controls { display: flex; height: 100%; }
+
+.control {
+  width: 34px;
+  display: grid;
+  place-items: center;
+  border-left: 1px solid #444;
+  cursor: pointer;
+}
+
+.control:hover { background: #444; }
+.control.close:hover { background: #c42b1c; }
+
+.content {
+  padding: 10px;
+  height: calc(100% - 32px);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.5;
+  background: #0c0c0c;
+  color: #ccc;
+}
+
+#progress { height: 12px; border: 1px solid #555; }
+
+#fill {
+  height: 100%;
+  width: 0;
+  background: #aaa;
+  transition: width .08s;
+}
+
+#status {
+  padding: 7px;
+  text-align: center;
+  color: #ddd;
+}
+
+#notice {
+  display: none;
+  position: fixed;
+  z-index: 40;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #222;
+  color: white;
+  padding: 14px;
+  font-family: Arial, sans-serif;
+  border: 1px solid #777;
+}
+
+/* بلو اسکرین ساختگی */
+
+#bsod {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  padding: 8vh 12vw;
+  overflow: auto;
+  background: #0078D7;
+  color: white;
+  font-family: "Segoe UI", Arial, sans-serif;
+  direction: ltr;
+  text-align: left;
+}
+
+#face {
+  font-size: clamp(90px, 14vw, 140px);
+  font-weight: 300;
+  margin-bottom: 20px;
+}
+
+#bsod h1 {
+  font-size: clamp(25px, 4vw, 38px);
+  font-weight: 400;
+}
+
+#bsod p {
+  font-size: 19px;
+  line-height: 1.6;
+}
+
+/* صفحه شوخی */
+
+#prank {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  color: white;
+  font-family: Arial, sans-serif;
+  background: radial-gradient(circle, #191932, #050510 75%);
+}
+
+.prank-card {
+  max-width: 650px;
+  animation: appear .7s ease;
+}
+
+.prank-emoji {
+  font-size: 76px;
+  margin-bottom: 18px;
+}
+
+#prank h1 {
+  color: #ff5252;
+  font-size: clamp(28px, 5vw, 42px);
+}
+
+#prank h2 {
+  color: #00e5ff;
+  font-size: clamp(21px, 4vw, 30px);
+}
+
+#prank p {
+  color: #ccc;
+  line-height: 1.9;
+}
+
+#enterPrompt {
+  display: none;
+  margin-top: 35px;
+  animation: blink 1s infinite;
+}
+
+.enter-key {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 11px 32px;
+  border: 2px solid #00e5ff;
+  border-radius: 9px;
+  color: #00e5ff;
+  font-weight: bold;
+}
+
+/* صفحه دونیت ParhamGang */
+
+#donate {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow: auto;
+  text-align: center;
+  font-family: Arial, sans-serif;
+  color: white;
+  background: radial-gradient(circle at top, #24204b, transparent 55%), #080811;
+}
+
+.donate-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 40px 30px;
+  border: 1px solid #39355e;
+  border-radius: 25px;
+  background: rgba(20, 20, 42, .95);
+  box-shadow: 0 0 50px rgba(112, 80, 255, .15);
+  animation: appear .8s ease;
+}
+
+.logo {
+  width: 85px;
+  height: 85px;
+  margin: 0 auto 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 25px;
+  background: linear-gradient(135deg, #814bff, #00c8ff);
+  font-size: 30px;
+  font-weight: 900;
+  box-shadow: 0 0 25px #6944ff66;
+}
+
+.donate-card h1 {
+  font-size: 32px;
+  margin: 0;
+}
+
+.line {
+  width: 70px;
+  height: 4px;
+  background: #8055ff;
+  margin: 20px auto;
+  border-radius: 10px;
+}
+
+.donate-card h2 {
+  color: #ff6d9e;
+  margin-bottom: 20px;
+}
+
+.donate-card p {
+  color: #ccc;
+  line-height: 2;
+  font-size: 15px;
+}
+
+.thanks { margin-top: 15px; }
+
+#donateButton {
+  display: block;
+  margin-top: 30px;
+  padding: 16px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #7444ff, #bd45ff);
+  color: white;
+  text-decoration: none;
+  font-weight: bold;
+  transition: .3s;
+}
+
+#donateButton:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 30px #804cff66;
+}
+
+.footer {
+  margin-top: 30px;
+  font-size: 12px;
+  color: #777;
+}
+
+@keyframes blink {
+  50% { opacity: .3; }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media(max-width: 700px) {
+  .hero { margin: 55px auto; }
+  .win { width: 88vw; height: 230px; }
+  #bsod { padding: 7vh 7vw; }
+  .donate-card { padding: 30px 20px; }
+}
+</style>
+</head>
+
+<body>
+
+<div id="intro">
+  <header>SystemLab</header>
+
+  <main class="hero">
+    <h1>Welcome to SystemLab</h1>
+    <p>Interactive system demonstration</p>
+    <p>A fictional computer terminal experience.</p>
+    <button id="start">نمایش سایت</button>
+  </main>
+</div>
+
+<div id="desktop">
+  <div id="top">
+    <span>Command Prompt — Demo</span>
+    <span>SIMULATION</span>
+  </div>
+
+  <div id="workspace"></div>
+
+  <div id="progress">
+    <div id="fill"></div>
+  </div>
+
+  <div id="status">Initializing simulation...</div>
+</div>
+
+<div id="notice"></div>
+
+<div id="bsod">
+  <div id="face">:(</div>
+  <h1>Your PC ran into a problem and needs to restart.</h1>
+  <p>We're just collecting some error info, and then we'll restart for you.</p>
+  <p>100% complete</p>
+  <p>STOP CODE: SIMULATED_ERROR</p>
+</div>
+
+<section id="prank">
+  <div class="prank-card">
+    <div class="prank-emoji">😂</div>
+    <h1>نگران نباش!</h1>
+    <h2>این فقط یک شوخی است!</h2>
+    <p>هیچ اتفاقی برای کامپیوتر شما نیفتاده است.</p>
+
+    <div id="enterPrompt">
+      <p>برای خروج کلید ENTER را فشار دهید</p>
+      <div class="enter-key">ENTER ↵</div>
+    </div>
+  </div>
+</section>
+
+<section id="donate">
+  <div class="donate-card">
+    <div class="logo">PG</div>
+    <h1>ParhamGang</h1>
+    <div class="line"></div>
+
+    <h2>❤️ حمایت از ناشر</h2>
+
+    <p>
+      اگر از این شوخی خوشت اومد،
+      می‌تونی با دونیت از ناشر حمایت کنی.
+    </p>
+
+    <p class="thanks">
+      حمایت شما باعث ادامه فعالیت ما می‌شود!
+    </p>
+
+    <a id="donateButton" href="https://reymit.ir/parham_gang" target="_blank" rel="noopener noreferrer">
+      ❤️ حمایت مالی و دونیت
+    </a>
+
+    <div class="footer">Made with ❤️ by ParhamGang</div>
+  </div>
+</section>
+
+<!-- فایل‌های صدا کنار فایل HTML باشند -->
+<audio id="hackSound" src="https://uploadkon.ir/uploads/4a6728_26nouz.mp3" loop preload="auto"></audio>
+<audio id="blueSound" src="https://uploadkon.ir/uploads/3a4c28_26blo.mp3" preload="auto"></audio>
+
+<script>
+
+// لینک دونیت خودت را اینجا وارد کن
+const DONATE_LINK = "https://reymit.ir/parham_gang";
+
+document.getElementById("donateButton").href = DONATE_LINK;
+
+let timers = [];
+let running = false;
+let zIndex = 5;
+let noticeTimer;
+
+const hackSound = document.getElementById("hackSound");
+const blueSound = document.getElementById("blueSound");
+
+hackSound.volume = 0.20;
+blueSound.volume = 0.30;
+
+function later(fn, ms) {
+  timers.push(setTimeout(fn, ms));
+}
+
+function clearTimers() {
+  timers.forEach(clearTimeout);
+  timers = [];
+}
+
+function showNotice(message) {
+  const notice = document.getElementById("notice");
+
+  notice.textContent = message;
+  notice.style.display = "block";
+
+  clearTimeout(noticeTimer);
+
+  noticeTimer = setTimeout(() => {
+    notice.style.display = "none";
+  }, 2200);
+}
+
+function createWindow(index) {
+
+  const area = document.getElementById("workspace");
+
+  const win = document.createElement("div");
+  win.className = "win";
+  win.style.zIndex = ++zIndex;
+
+  const bar = document.createElement("div");
+  bar.className = "titlebar";
+
+  const title = document.createElement("span");
+  title.textContent = "Command Prompt";
+
+  const controls = document.createElement("div");
+  controls.className = "controls";
+
+  ["−", "□", "×"].forEach((symbol, i) => {
+
+    const btn = document.createElement("span");
+
+    btn.className = "control" + (i === 2 ? " close" : "");
+    btn.textContent = symbol;
+
+    btn.addEventListener("click", e => {
+      e.stopPropagation();
+      showNotice("This is a simulated Command Prompt window.");
+    });
+
+    controls.appendChild(btn);
+  });
+
+  const content = document.createElement("div");
+
+  content.className = "content";
+  content.id = "log" + (index + 1);
+
+  content.textContent =
+    "Microsoft Windows [Version 10.0.19045]\n" +
+    "(c) Microsoft Corporation. All rights reserved.\n\n" +
+    "C:\\Users\\User>";
+
+  bar.append(title, controls);
+  win.append(bar, content);
+  area.appendChild(win);
+
+  const maxX = Math.max(0, area.clientWidth - win.offsetWidth);
+  const maxY = Math.max(0, area.clientHeight - win.offsetHeight);
+
+  let x = Math.random() * maxX;
+  let y = Math.random() * maxY;
+
+  win.style.left = x + "px";
+  win.style.top = y + "px";
+
+  let dragging = false;
+  let sx, sy, ox, oy;
+
+  bar.addEventListener("pointerdown", e => {
+
+    if (e.target.closest(".control")) return;
+
+    dragging = true;
+
+    sx = e.clientX;
+    sy = e.clientY;
+
+    ox = win.offsetLeft;
+    oy = win.offsetTop;
+
+    win.style.zIndex = ++zIndex;
+
+    bar.setPointerCapture(e.pointerId);
+  });
+
+  bar.addEventListener("pointermove", e => {
+
+    if (!dragging) return;
+
+    win.style.left = Math.max(
+      0,
+      Math.min(
+        area.clientWidth - win.offsetWidth,
+        ox + e.clientX - sx
+      )
+    ) + "px";
+
+    win.style.top = Math.max(
+      0,
+      Math.min(
+        area.clientHeight - win.offsetHeight,
+        oy + e.clientY - sy
+      )
+    ) + "px";
+  });
+
+  bar.addEventListener("pointerup", () => dragging = false);
+  bar.addEventListener("pointercancel", () => dragging = false);
+}
+
+function showScreen(id) {
+
+  ["intro", "desktop", "bsod", "prank", "donate"].forEach(screenId => {
+
+    const el = document.getElementById(screenId);
+
+    if (
+      screenId === "desktop" ||
+      screenId === "intro" ||
+      screenId === "bsod"
+    ) {
+      el.style.display = screenId === id ? "block" : "none";
+    } else {
+      el.style.display = screenId === id ? "flex" : "none";
+    }
+
+  });
+}
+
+function stop() {
+
+  running = false;
+
+  clearTimers();
+  clearTimeout(noticeTimer);
+
+  hackSound.pause();
+  hackSound.currentTime = 0;
+
+  blueSound.pause();
+  blueSound.currentTime = 0;
+
+  if (document.fullscreenElement) {
+    document.exitFullscreen().catch(() => {});
+  }
+
+  showScreen("intro");
+
+  document.getElementById("notice").style.display = "none";
+  document.getElementById("workspace").innerHTML = "";
+  document.getElementById("fill").style.width = "0%";
+
+  document.getElementById("status").textContent =
+    "Initializing simulation...";
+
+  document.getElementById("enterPrompt").style.display = "none";
+}
+
+document.addEventListener("keydown", e => {
+
+  if (e.key === "Escape" && running) {
+    stop();
+    return;
+  }
+
+  if (
+    e.key === "Enter" &&
+    document.getElementById("prank").style.display === "flex" &&
+    document.getElementById("enterPrompt").style.display === "block"
+  ) {
+
+    running = false;
+    clearTimers();
+
+    blueSound.pause();
+
+    showScreen("donate");
+  }
+
+});
+
+function start() {
+
+  if (running) return;
+
+  running = true;
+
+  showScreen("desktop");
+
+  document.documentElement.requestFullscreen?.().catch(() => {});
+
+  hackSound.currentTime = 0;
+
+  hackSound.play().catch(() => {
+    showNotice("برای پخش صدا، فایل nouz.mp3 را بررسی کن.");
+  });
+
+  const workspace = document.getElementById("workspace");
+
+  workspace.innerHTML = "";
+
+  for (let i = 0; i < 6; i++) {
+    createWindow(i);
+  }
+
+  const messages = [
+    "echo Starting demo diagnostics...",
+    "echo Loading virtual modules...",
+    "echo Scanning simulation...",
+    "echo Checking fictional connections...",
+    "echo No real files are modified.",
+    "echo Simulation running..."
+  ];
+
+  for (let i = 0; i < 6; i++) {
+
+    for (let j = 0; j < messages.length; j++) {
+
+      later(() => {
+
+        if (!running) return;
+
+        const el = document.getElementById("log" + (i + 1));
+
+        if (!el) return;
+
+        const line = document.createElement("div");
+
+        line.textContent = "\nC:\\Users\\User> " + messages[j];
+
+        el.appendChild(line);
+        el.scrollTop = el.scrollHeight;
+
+      }, 100 + j * 180 + i * 60);
+
+    }
+  }
+
+  // نوار پیشرفت سریع
+
+  for (let p = 0; p <= 100; p += 5) {
+
+    later(() => {
+
+      if (!running) return;
+
+      document.getElementById("fill").style.width = p + "%";
+
+      document.getElementById("status").textContent =
+        "SIMULATION PROGRESS: " + p + "%";
+
+    }, 100 + p * 18);
+
+  }
+
+  // پایان شبیه‌سازی و نمایش بلو اسکرین ساختگی
+
+  later(() => {
+
+    if (!running) return;
+
+    hackSound.pause();
+    hackSound.currentTime = 0;
+
+    showScreen("bsod");
+
+    blueSound.currentTime = 0;
+    blueSound.play().catch(() => {});
+
+    // نمایش بلو اسکرین به مدت ۵ ثانیه
+
+    later(() => {
+
+      if (!running) return;
+
+      blueSound.pause();
+      blueSound.currentTime = 0;
+
+      showScreen("prank");
+
+      // سه ثانیه بعد پیام Enter ظاهر می‌شود
+
+      later(() => {
+
+        if (!running) return;
+
+        document.getElementById("enterPrompt").style.display = "block";
+
+      }, 3000);
+
+    }, 5000);
+
+  }, 2200);
+
+}
+
+document.getElementById("start").addEventListener("click", start);
+
+</script>
+</body>
+</html>
